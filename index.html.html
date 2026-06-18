@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>VetPlace – Farmácia</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Raleway:wght@600;700;800&family=Inter:wght@400;500;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --teal:#00897b;--teal-d:#00695c;--teal-l:#e0f2f1;
+  --coral:#e64a19;--coral-l:#fff3ef;
+  --bg:#f4f7f6;--card:#fff;--text:#1a2e2b;--muted:#6b8a83;--border:#dde8e6;
+  --danger:#c62828;--danger-l:#ffebee;--warn:#f57f17;--warn-l:#fff8e1;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:40px}
+
+header{background:var(--teal);color:#fff;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,137,123,.25)}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-m{width:34px;height:34px;background:#fff;border-radius:7px;display:flex;align-items:center;justify-content:center;font-family:'Raleway',sans-serif;font-weight:800;color:var(--teal);font-size:14px}
+.logo-t{font-family:'Raleway',sans-serif;font-weight:700;font-size:16px;line-height:1.2}
+.logo-s{font-size:11px;opacity:.8;font-weight:400}
+.sync-badge{font-size:11px;background:rgba(255,255,255,.2);border-radius:20px;padding:3px 9px;display:flex;align-items:center;gap:4px}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:#a5d6a7}
+.sync-dot.syncing{background:#fff176;animation:pulse .8s infinite}
+.sync-dot.err{background:#ef9a9a}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+.tabs{display:flex;background:var(--card);border-bottom:1.5px solid var(--border)}
+.tab{flex:1;padding:12px 4px;font-family:'Raleway',sans-serif;font-weight:700;font-size:11px;color:var(--muted);border:none;background:none;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1.5px;transition:all .15s;text-align:center;line-height:1.4}
+.tab.on{color:var(--teal);border-bottom-color:var(--teal)}
+
+main{padding:14px;max-width:640px;margin:0 auto}
+.scr{display:none}.scr.on{display:block}
+
+/* CONFIG BANNER */
+.config-banner{background:var(--warn-l);border:1.5px solid #ffe082;border-radius:11px;padding:15px;margin-bottom:14px}
+.config-banner h3{font-family:'Raleway',sans-serif;font-weight:700;font-size:14px;color:var(--warn);margin-bottom:8px}
+.config-banner p{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:10px}
+.config-banner input{width:100%;padding:11px 13px;border:1.5px solid #ffe082;border-radius:8px;font-size:14px;font-family:'Inter',sans-serif;color:var(--text);background:#fff;margin-bottom:8px}
+.config-banner input:focus{outline:none;border-color:var(--teal)}
+
+.card{background:var(--card);border-radius:13px;padding:18px;margin-bottom:13px;border:1px solid var(--border)}
+.ct{font-family:'Raleway',sans-serif;font-weight:700;font-size:15px;color:var(--teal-d);margin-bottom:14px}
+
+.field{margin-bottom:13px;position:relative}
+label{display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+input,select{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:9px;font-size:16px;font-family:'Inter',sans-serif;color:var(--text);background:#fff;-webkit-appearance:none;appearance:none;transition:border-color .15s}
+input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,137,123,.1)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b8a83' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+
+.ac-wrap{position:relative}
+.ac-list{position:absolute;top:100%;left:0;right:0;background:#fff;border:1.5px solid var(--teal);border-top:none;border-radius:0 0 9px 9px;max-height:200px;overflow-y:auto;z-index:50;display:none}
+.ac-list.open{display:block}
+.ac-item{padding:12px 14px;font-size:15px;cursor:pointer;border-bottom:1px solid var(--border)}
+.ac-item:last-child{border-bottom:none}
+.ac-item:active,.ac-item.hi{background:var(--teal-l)}
+.ac-item strong{color:var(--teal-d)}
+.ac-item span{font-size:12px;color:var(--muted);margin-left:6px}
+
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+
+.btn{width:100%;padding:14px;border:none;border-radius:10px;font-family:'Raleway',sans-serif;font-weight:700;font-size:15px;cursor:pointer;transition:opacity .15s,transform .1s;display:flex;align-items:center;justify-content:center;gap:7px;margin-top:2px}
+.btn:active{opacity:.85;transform:scale(.98)}
+.btn-teal{background:var(--teal);color:#fff}
+.btn-coral{background:var(--coral);color:#fff}
+.btn-sec{background:var(--bg);color:var(--muted);border:1.5px solid var(--border);margin-top:9px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+.qtd-in{font-size:28px!important;font-weight:700!important;text-align:center!important;padding:10px!important;color:var(--teal)!important}
+.qtd-coral{color:var(--coral)!important}
+
+/* NF-e */
+.nfe-item{display:flex;align-items:flex-start;gap:11px;padding:12px 15px;border-bottom:1px solid var(--border)}
+.nfe-item:last-child{border-bottom:none}
+.nfe-item input[type=checkbox]{width:20px;height:20px;flex-shrink:0;margin-top:2px;accent-color:var(--teal);cursor:pointer}
+.nfe-info{flex:1;min-width:0}
+.nfe-nome{font-weight:600;font-size:13px;margin-bottom:3px;line-height:1.3}
+.nfe-meta{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
+.nfe-qtd-wrap{display:flex;align-items:center;gap:8px}
+.nfe-qtd-wrap label{font-size:11px;color:var(--muted);text-transform:none;letter-spacing:0;margin:0}
+.nfe-qtd-wrap input{width:80px;padding:7px 10px;font-size:16px;font-weight:600;color:var(--teal);text-align:center}
+
+/* histórico */
+.hentry{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:9px;display:flex;align-items:flex-start;gap:10px}
+.hentry.e{border-left:4px solid var(--teal)}
+.hentry.s{border-left:4px solid var(--coral)}
+.hico{width:38px;height:38px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:18px}
+.hico.e{background:var(--teal-l)}.hico.s{background:var(--coral-l)}
+.hnome{font-weight:600;font-size:14px;margin-bottom:3px}
+.hmeta{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:5px}
+.htag{padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.htag.e{background:var(--teal-l);color:var(--teal-d)}.htag.s{background:var(--coral-l);color:var(--coral)}
+.hqty{margin-left:auto;text-align:right;flex-shrink:0}
+.hqty-n{font-family:'Raleway',sans-serif;font-weight:800;font-size:20px}
+.hqty-n.e{color:var(--teal)}.hqty-n.s{color:var(--coral)}
+.hqty small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.hdel{background:none;border:none;color:var(--danger);padding:5px;border-radius:6px;cursor:pointer;font-size:15px;margin-top:4px}
+
+.chips{display:flex;gap:6px;margin-bottom:11px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.chip{flex-shrink:0;padding:6px 13px;border-radius:20px;border:1.5px solid var(--border);background:#fff;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .15s}
+.chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.chip.coral{border-color:var(--coral);color:var(--coral)}
+.chip.coral.on{background:var(--coral);color:#fff}
+
+.si{display:flex;align-items:center;padding:12px 15px;gap:11px;border-bottom:1px solid var(--border)}
+.si:last-child{border-bottom:none}
+.sinome{font-weight:600;font-size:14px}
+.sicat{font-size:11px;color:var(--muted);margin-top:2px}
+.siq{margin-left:auto;font-family:'Raleway',sans-serif;font-weight:800;font-size:22px;color:var(--teal-d);text-align:right}
+.siq.low{color:var(--danger)}
+.siq small{display:block;font-size:11px;color:var(--muted);font-weight:400;font-family:'Inter',sans-serif}
+.alerta{background:var(--warn-l);color:var(--warn);border-radius:9px;padding:8px 12px;font-size:12px;font-weight:600;margin-bottom:12px;display:none;align-items:center;gap:6px}
+
+.swrap{position:relative;margin-bottom:12px}
+.swrap input{padding-left:40px}
+.sico{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:16px;pointer-events:none}
+
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:flex-end;justify-content:center}
+.overlay.on{display:flex}
+.modal{background:#fff;border-radius:16px 16px 0 0;padding:20px;width:100%;max-width:640px;max-height:80vh;overflow-y:auto}
+.mh{width:34px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 15px}
+.mt{font-family:'Raleway',sans-serif;font-weight:700;font-size:15px;color:var(--teal-d);margin-bottom:14px}
+
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(70px);color:#fff;padding:11px 20px;border-radius:28px;font-weight:600;font-size:13px;transition:transform .3s cubic-bezier(.34,1.56,.64,1);z-index:999;white-space:nowrap;box-shadow:0 3px 12px rgba(0,0,0,.2)}
+#toast.ok{background:#2e7d32}#toast.warn{background:var(--warn)}#toast.err{background:var(--danger)}
+#toast.show{transform:translateX(-50%) translateY(0)}
+
+.empty{text-align:center;padding:36px 16px;color:var(--muted);font-size:13px}
+.empty-i{font-size:36px;margin-bottom:8px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-m">VP</div>
+    <div>
+      <div class="logo-t">VetPlace</div>
+      <div class="logo-s">Farmácia · Estoque</div>
+    </div>
+  </div>
+  <div class="sync-badge" id="syncBadge" onclick="sincronizar()">
+    <div class="sync-dot" id="syncDot"></div>
+    <span id="syncTxt">Sincronizar</span>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab on" onclick="tab('entrada',this)">📥<br>Entrada</button>
+  <button class="tab" onclick="tab('nfe',this)">🧾<br>NF-e</button>
+  <button class="tab" onclick="tab('saida',this)">📤<br>Saída</button>
+  <button class="tab" onclick="tab('hist',this)">📋<br>Histórico</button>
+  <button class="tab" onclick="tab('estoque',this)">📦<br>Estoque</button>
+</div>
+
+<main>
+
+<!-- ENTRADA -->
+<div class="scr on" id="scr-entrada">
+  <div id="configBanner" class="config-banner" style="display:none">
+    <h3>⚙️ Configure a sincronização</h3>
+    <p>Cole abaixo a URL do seu Google Apps Script para sincronizar os dados entre tablet e computador.</p>
+    <input type="url" id="urlInput" placeholder="https://script.google.com/macros/s/...">
+    <button class="btn btn-teal" style="margin-top:0" onclick="salvarURL()">✓ Salvar e conectar</button>
+  </div>
+
+  <div class="card">
+    <div class="ct">📥 Entrada de produto</div>
+    <div class="field">
+      <label>Produto</label>
+      <div class="ac-wrap">
+        <input type="text" id="eNome" placeholder="Digite o nome do produto…" autocomplete="off" oninput="ac(this,'eNome')" onkeydown="acKey(event,'eNome')">
+        <div class="ac-list" id="ac-eNome"></div>
+      </div>
+    </div>
+    <div class="r2">
+      <div class="field">
+        <label>Categoria</label>
+        <select id="eCat">
+          <option value="">Selecione…</option>
+          <option>Antibiótico</option><option>Anti-inflamatório</option>
+          <option>Antiparasitário</option><option>Vacina</option>
+          <option>Suplemento</option><option>Anestésico</option>
+          <option>Antifúngico</option><option>Hormônio</option>
+          <option>Curativo</option><option>Outro</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Unidade</label>
+        <input type="text" id="eUn" placeholder="comp, ml, un…" maxlength="8">
+      </div>
+    </div>
+    <div class="r2">
+      <div class="field">
+        <label>Quantidade</label>
+        <input type="number" id="eQtd" class="qtd-in" min="1" placeholder="0" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label>Validade</label>
+        <input type="month" id="eVal">
+      </div>
+    </div>
+    <div class="field">
+      <label>Data de entrada</label>
+      <input type="date" id="eData">
+    </div>
+    <button class="btn btn-teal" onclick="salvarEntrada()">✓ Confirmar entrada</button>
+  </div>
+</div>
+
+<!-- NF-e -->
+<div class="scr" id="scr-nfe">
+  <div class="card">
+    <div class="ct">🧾 Importar Nota Fiscal (NF-e XML)</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.6">Selecione o arquivo XML da NF-e. Os produtos serão listados para confirmação antes de entrar no estoque.</p>
+    <label for="xmlInput" id="xmlLabel" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:28px 16px;border:2px dashed var(--border);border-radius:10px;cursor:pointer;background:var(--bg)">
+      <span style="font-size:36px">📂</span>
+      <span style="font-size:14px;font-weight:600;color:var(--teal-d)">Toque para selecionar o XML</span>
+      <span style="font-size:12px;color:var(--muted)">Arquivo .xml da NF-e</span>
+    </label>
+    <input type="file" id="xmlInput" accept=".xml,text/xml,application/xml" style="display:none" onchange="lerXML(event)">
+  </div>
+  <div id="nfeResumo" style="display:none">
+    <div class="card" style="background:var(--teal-l);border-color:#9fe1cb">
+      <div style="font-size:13px;color:var(--teal-d);line-height:1.7">
+        <strong id="nfeEmit"></strong><br>
+        <span id="nfeNum"></span> · <span id="nfeDataEl"></span>
+      </div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="padding:13px 15px 9px;display:flex;justify-content:space-between;align-items:center">
+        <div class="ct" style="margin:0">Produtos da nota (<span id="nfeTotalItens">0</span>)</div>
+        <button class="chip" onclick="toggleTodos()" id="btnTodos" style="color:var(--teal-d);border-color:var(--teal)">✓ Todos</button>
+      </div>
+      <div id="nfeItens"></div>
+    </div>
+    <button class="btn btn-teal" onclick="confirmarNFe()" style="margin-top:4px">✓ Dar entrada nos itens selecionados</button>
+    <button class="btn btn-sec" onclick="resetNFe()">↩ Importar outra nota</button>
+  </div>
+</div>
+
+<!-- SAÍDA -->
+<div class="scr" id="scr-saida">
+  <div class="card">
+    <div class="ct">📤 Saída de produto</div>
+    <div class="field">
+      <label>Produto</label>
+      <div class="ac-wrap">
+        <input type="text" id="sNome" placeholder="Digite o nome do produto…" autocomplete="off" oninput="ac(this,'sNome')" onkeydown="acKey(event,'sNome')">
+        <div class="ac-list" id="ac-sNome"></div>
+      </div>
+      <div id="saldo-info" style="font-size:12px;color:var(--muted);margin-top:6px;display:none">
+        Saldo atual: <strong id="saldo-val" style="color:var(--teal-d)"></strong>
+      </div>
+    </div>
+    <div class="r2">
+      <div class="field">
+        <label>Quantidade</label>
+        <input type="number" id="sQtd" class="qtd-in qtd-coral" min="1" placeholder="0" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label>Data</label>
+        <input type="date" id="sData">
+      </div>
+    </div>
+    <div class="field">
+      <label>Responsável</label>
+      <select id="sResp"><option value="">Selecione…</option></select>
+    </div>
+    <div class="field">
+      <label>Observação (opcional)</label>
+      <input type="text" id="sObs" placeholder="Ex: receita nº 12, tutor João…" maxlength="100">
+    </div>
+    <button class="btn btn-coral" onclick="salvarSaida()">✓ Registrar saída</button>
+    <button class="btn btn-sec" onclick="openModal('mResp')">+ Novo responsável</button>
+  </div>
+</div>
+
+<!-- HISTÓRICO -->
+<div class="scr" id="scr-hist">
+  <div class="swrap">
+    <span class="sico">🔍</span>
+    <input type="text" id="hBusca" placeholder="Buscar produto ou responsável…" oninput="renderHist()" style="font-size:15px">
+  </div>
+  <div class="chips" id="chipDatas"></div>
+  <div style="display:flex;gap:7px;margin-bottom:12px">
+    <button class="chip" id="chipE" onclick="togTipo('entrada')">📥 Entradas</button>
+    <button class="chip coral" id="chipS" onclick="togTipo('saida')">📤 Saídas</button>
+    <button class="chip" onclick="exportCSV()" style="margin-left:auto">⬇ CSV</button>
+  </div>
+  <div id="listaHist"></div>
+</div>
+
+<!-- ESTOQUE -->
+<div class="scr" id="scr-estoque">
+  <div class="alerta" id="alertaZone">⚠️ <span id="alertaMsg"></span></div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div style="padding:13px 15px 9px;display:flex;justify-content:space-between;align-items:center">
+      <div class="ct" style="margin:0">📦 Saldo atual</div>
+      <button class="chip" onclick="openModal('mSaldo')">✏️ Editar saldo</button>
+    </div>
+    <div id="listaEstoque"></div>
+  </div>
+  <button class="btn btn-sec" style="margin-top:4px" onclick="openModal('mProd')">+ Cadastrar produto</button>
+</div>
+
+</main>
+
+<!-- MODAIS -->
+<div class="overlay" id="mResp">
+  <div class="modal">
+    <div class="mh"></div>
+    <div class="mt">Novo responsável</div>
+    <div class="field"><label>Nome</label><input type="text" id="nRespNome" placeholder="Veterinário ou atendente" maxlength="50"></div>
+    <div style="display:flex;gap:9px">
+      <button class="btn btn-sec" style="margin-top:0;flex:1" onclick="closeModal('mResp')">Cancelar</button>
+      <button class="btn btn-teal" style="flex:2;margin-top:0" onclick="salvarResp()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="mSaldo">
+  <div class="modal">
+    <div class="mh"></div>
+    <div class="mt">Editar saldo manualmente</div>
+    <div id="saldoForm"></div>
+    <div style="display:flex;gap:9px;margin-top:10px">
+      <button class="btn btn-sec" style="margin-top:0;flex:1" onclick="closeModal('mSaldo')">Cancelar</button>
+      <button class="btn btn-teal" style="flex:2;margin-top:0" onclick="salvarSaldos()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="mProd">
+  <div class="modal">
+    <div class="mh"></div>
+    <div class="mt">Cadastrar produto</div>
+    <div class="field"><label>Nome</label><input type="text" id="pNome" placeholder="Ex: Amoxicilina 500mg" maxlength="60"></div>
+    <div class="r2">
+      <div class="field">
+        <label>Categoria</label>
+        <select id="pCat">
+          <option value="">Selecione…</option>
+          <option>Antibiótico</option><option>Anti-inflamatório</option>
+          <option>Antiparasitário</option><option>Vacina</option>
+          <option>Suplemento</option><option>Anestésico</option>
+          <option>Antifúngico</option><option>Hormônio</option>
+          <option>Curativo</option><option>Outro</option>
+        </select>
+      </div>
+      <div class="field"><label>Unidade</label><input type="text" id="pUn" placeholder="comp, ml, un…" maxlength="8"></div>
+    </div>
+    <div class="r2">
+      <div class="field"><label>Estoque inicial</label><input type="number" id="pEst" placeholder="0" min="0" inputmode="numeric"></div>
+      <div class="field"><label>Mínimo alerta</label><input type="number" id="pMin" placeholder="5" min="0" inputmode="numeric"></div>
+    </div>
+    <div style="display:flex;gap:9px">
+      <button class="btn btn-sec" style="margin-top:0;flex:1" onclick="closeModal('mProd')">Cancelar</button>
+      <button class="btn btn-teal" style="flex:2;margin-top:0" onclick="salvarProd()">Salvar produto</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── ESTADO LOCAL (cache) ───────────────────────────────────
+const LS = {
+  get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},
+  set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))
+};
+
+let movs   = LS.get('vp_mov',[]);
+let prods  = LS.get('vp_prods',[]);
+let resps  = LS.get('vp_resps',['Dra. Ana','Dr. Carlos','Recepção']);
+let est    = LS.get('vp_est',{});
+let estMin = LS.get('vp_min',{});
+
+let filtData=null, filtTipo=null;
+let acSel={eNome:-1,sNome:-1};
+let prodSelecionado=null;
+let nfeItensData=[], todosSel=true;
+let syncURL = localStorage.getItem('vp_syncurl') || '';
+let syncTimer = null;
+
+const hoje = new Date();
+document.getElementById('eData').value = hoje.toISOString().split('T')[0];
+document.getElementById('sData').value = hoje.toISOString().split('T')[0];
+
+// ── SYNC ──────────────────────────────────────────────────
+function setSyncStatus(s) {
+  const dot = document.getElementById('syncDot');
+  const txt = document.getElementById('syncTxt');
+  dot.className = 'sync-dot' + (s==='syncing'?' syncing':s==='err'?' err':'');
+  txt.textContent = s==='syncing'?'Sincronizando…':s==='ok'?'Sincronizado':s==='err'?'Erro sync':'Sincronizar';
+}
+
+function salvarLocal() {
+  LS.set('vp_mov',movs); LS.set('vp_prods',prods);
+  LS.set('vp_resps',resps); LS.set('vp_est',est); LS.set('vp_min',estMin);
+}
+
+async function sincronizar() {
+  if (!syncURL) { document.getElementById('configBanner').style.display='block'; return; }
+  setSyncStatus('syncing');
+  try {
+    const payload = { action:'save', data: serializar() };
+    await fetch(syncURL, { method:'POST', body: JSON.stringify(payload) });
+    setSyncStatus('ok');
+    toast('Dados sincronizados!','ok');
+  } catch(e) {
+    setSyncStatus('err');
+    toast('Erro ao sincronizar','err');
+  }
+}
+
+async function carregarDoServidor() {
+  if (!syncURL) return;
+  setSyncStatus('syncing');
+  try {
+    const res  = await fetch(syncURL + '?action=load');
+    const data = await res.json();
+    if (data.ok && data.data && data.data.length > 1) {
+      deserializar(data.data);
+      salvarLocal();
+      setSyncStatus('ok');
+      renderAtual();
+    } else {
+      setSyncStatus('ok');
+    }
+  } catch(e) {
+    setSyncStatus('err');
+  }
+}
+
+function agendarSync() {
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(sincronizar, 3000);
+}
+
+function salvarURL() {
+  const url = document.getElementById('urlInput').value.trim();
+  if (!url) return;
+  syncURL = url;
+  localStorage.setItem('vp_syncurl', url);
+  document.getElementById('configBanner').style.display='none';
+  carregarDoServidor();
+  toast('URL salva! Carregando dados…','ok');
+}
+
+// ── SERIALIZAÇÃO ──────────────────────────────────────────
+// Formato: planilha com seções separadas por header row
+function serializar() {
+  const rows = [];
+  rows.push(['##META', JSON.stringify({v:1, ts: Date.now()})]);
+  rows.push(['##PRODS', JSON.stringify(prods)]);
+  rows.push(['##RESPS', JSON.stringify(resps)]);
+  rows.push(['##EST',   JSON.stringify(est)]);
+  rows.push(['##MIN',   JSON.stringify(estMin)]);
+  // movimentos linha a linha para leitura fácil no sheets
+  rows.push(['##MOVS_HEADER','id','tipo','produto','categoria','qtd','unidade','data','responsavel','validade','lote','obs','produtoId']);
+  movs.forEach(m => rows.push([
+    '##MOV', m.id||'', m.tipo||'', m.produto||'', m.categoria||'',
+    m.qtd||0, m.unidade||'', m.data||'', m.responsavel||'',
+    m.validade||'', m.lote||'', m.obs||'', m.produtoId||''
+  ]));
+  return rows;
+}
+
+function deserializar(rows) {
+  let novoMovs=[], novoProd=[], novoResps=[], novoEst={}, novoMin={};
+  rows.forEach(row => {
+    const tipo = row[0];
+    if (tipo==='##PRODS') novoProd  = JSON.parse(row[1]||'[]');
+    if (tipo==='##RESPS') novoResps = JSON.parse(row[1]||'[]');
+    if (tipo==='##EST')   novoEst   = JSON.parse(row[1]||'{}');
+    if (tipo==='##MIN')   novoMin   = JSON.parse(row[1]||'{}');
+    if (tipo==='##MOV') {
+      novoMovs.push({
+        id: parseInt(row[1])||Date.now(), tipo:row[2], produto:row[3],
+        categoria:row[4], qtd:parseFloat(row[5])||0, unidade:row[6],
+        data:row[7], responsavel:row[8], validade:row[9],
+        lote:row[10], obs:row[11], produtoId:row[12]
+      });
+    }
+  });
+  if (novoProd.length)  prods  = novoProd;
+  if (novoResps.length) resps  = novoResps;
+  if (Object.keys(novoEst).length) est = novoEst;
+  if (Object.keys(novoMin).length) estMin = novoMin;
+  if (novoMovs.length)  movs   = novoMovs;
+}
+
+function renderAtual() {
+  const aba = document.querySelector('.tab.on')?.getAttribute('onclick')?.match(/'(\w+)'/)?.[1];
+  if (aba==='hist')    renderHist();
+  if (aba==='estoque') renderEst();
+  if (aba==='saida')   refreshResps();
+}
+
+// Init: carrega do servidor se tiver URL
+if (syncURL) {
+  carregarDoServidor();
+} else {
+  document.getElementById('configBanner').style.display='block';
+}
+
+// ── TABS ──────────────────────────────────────────────────
+function tab(id,btn){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('scr-'+id).classList.add('on');
+  btn.classList.add('on');
+  closeAllAc();
+  if(id==='hist')    renderHist();
+  if(id==='estoque') renderEst();
+  if(id==='saida')   refreshResps();
+}
+
+// ── AUTOCOMPLETE ──────────────────────────────────────────
+function ac(inp,id){
+  const q=inp.value.trim().toLowerCase();
+  const lista=document.getElementById('ac-'+id);
+  acSel[id]=-1;
+  if(!q){lista.classList.remove('open');lista.innerHTML='';return}
+  const matches=prods.filter(p=>p.nome.toLowerCase().includes(q)).slice(0,8);
+  if(!matches.length){lista.classList.remove('open');lista.innerHTML='';return}
+  lista.innerHTML=matches.map((p,i)=>`
+    <div class="ac-item" data-idx="${i}" data-nome="${p.nome}" data-cat="${p.categoria||''}" data-un="${p.unidade||''}" data-id="${p.id}"
+      onmousedown="acEscolher(event,'${id}')">
+      <strong>${highlight(p.nome,q)}</strong>
+      <span>${p.categoria||''} · ${(est[p.id]||0)} ${p.unidade||''}</span>
+    </div>`).join('');
+  lista.classList.add('open');
+}
+
+function highlight(nome,q){
+  const idx=nome.toLowerCase().indexOf(q);
+  if(idx<0)return nome;
+  return nome.slice(0,idx)+'<mark style="background:#c8f0e9;color:var(--teal-d);border-radius:2px">'+nome.slice(idx,idx+q.length)+'</mark>'+nome.slice(idx+q.length);
+}
+
+function acEscolher(e,id){
+  e.preventDefault();
+  const el=e.currentTarget;
+  document.getElementById(id).value=el.dataset.nome;
+  document.getElementById('ac-'+id).classList.remove('open');
+  if(id==='eNome'){
+    if(el.dataset.cat) document.getElementById('eCat').value=el.dataset.cat;
+    if(el.dataset.un)  document.getElementById('eUn').value=el.dataset.un;
+  }
+  if(id==='sNome'){
+    prodSelecionado=el.dataset.id;
+    const q=est[el.dataset.id]||0;
+    const un=el.dataset.un||'';
+    document.getElementById('saldo-info').style.display='block';
+    document.getElementById('saldo-val').textContent=q+' '+un;
+    document.getElementById('saldo-val').style.color=q<=(estMin[el.dataset.id]||3)?'var(--danger)':'var(--teal-d)';
+  }
+}
+
+function acKey(e,id){
+  const lista=document.getElementById('ac-'+id);
+  const items=lista.querySelectorAll('.ac-item');
+  if(!items.length)return;
+  if(e.key==='ArrowDown'){e.preventDefault();acSel[id]=Math.min(acSel[id]+1,items.length-1);acHi(id,items)}
+  if(e.key==='ArrowUp'){e.preventDefault();acSel[id]=Math.max(acSel[id]-1,0);acHi(id,items)}
+  if(e.key==='Enter'&&acSel[id]>=0){e.preventDefault();items[acSel[id]].dispatchEvent(new MouseEvent('mousedown',{bubbles:true}))}
+  if(e.key==='Escape')lista.classList.remove('open');
+}
+function acHi(id,items){items.forEach((it,i)=>it.classList.toggle('hi',i===acSel[id]))}
+function closeAllAc(){document.querySelectorAll('.ac-list').forEach(l=>l.classList.remove('open'))}
+document.addEventListener('click',e=>{if(!e.target.closest('.ac-wrap'))closeAllAc()});
+
+// ── ENTRADA ───────────────────────────────────────────────
+function salvarEntrada(){
+  const nome=document.getElementById('eNome').value.trim();
+  const qtd=parseFloat(document.getElementById('eQtd').value);
+  const un=document.getElementById('eUn').value.trim()||'un';
+  const cat=document.getElementById('eCat').value;
+  const val=document.getElementById('eVal').value;
+  const data=document.getElementById('eData').value;
+  if(!nome){toast('Informe o produto','err');return}
+  if(!qtd||qtd<=0){toast('Informe a quantidade','err');return}
+  let prod=prods.find(p=>p.nome.toLowerCase()===nome.toLowerCase());
+  if(!prod){prod={id:'p'+Date.now(),nome,categoria:cat,unidade:un};prods.push(prod)}
+  else{if(cat)prod.categoria=cat;if(un)prod.unidade=un}
+  if(val)prod.validade=val;
+  est[prod.id]=(est[prod.id]||0)+qtd;
+  movs.unshift({id:Date.now(),tipo:'entrada',produtoId:prod.id,produto:nome,categoria:cat,qtd,unidade:un,validade:val,data,ts:Date.now()});
+  salvarLocal(); agendarSync();
+  document.getElementById('eNome').value='';
+  document.getElementById('eQtd').value='';
+  document.getElementById('eVal').value='';
+  document.getElementById('eData').value=hoje.toISOString().split('T')[0];
+  toast('Entrada registrada!','ok');
+}
+
+// ── NF-e XML ──────────────────────────────────────────────
+function lerXML(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>parseNFe(ev.target.result);
+  r.readAsText(f,'UTF-8');
+}
+
+function parseNFe(xmlStr){
+  try{
+    const parser=new DOMParser();
+    const doc=parser.parseFromString(xmlStr,'text/xml');
+    const ns='http://www.portalfiscal.inf.br/nfe';
+    const getT=(el,tag)=>{
+      const node=el.getElementsByTagNameNS(ns,tag)[0]||el.getElementsByTagName(tag)[0];
+      return node?node.textContent.trim():'';
+    };
+    document.getElementById('nfeEmit').textContent=getT(doc,'xNome');
+    document.getElementById('nfeNum').textContent='NF-e nº '+getT(doc,'nNF');
+    const dhEmi=getT(doc,'dhEmi');
+    document.getElementById('nfeDataEl').textContent=dhEmi?dhEmi.substring(0,10).split('-').reverse().join('/'):'';
+    const detNodes=doc.getElementsByTagNameNS(ns,'det');
+    const detArr=detNodes.length?detNodes:doc.getElementsByTagName('det');
+    nfeItensData=[];
+    for(let i=0;i<detArr.length;i++){
+      const det=detArr[i];
+      const prod=det.getElementsByTagNameNS(ns,'prod')[0]||det.getElementsByTagName('prod')[0];
+      if(!prod)continue;
+      const rastro=det.getElementsByTagNameNS(ns,'rastro')[0]||det.getElementsByTagName('rastro')[0];
+      const dVal=rastro?getT(rastro,'dVal'):'';
+      nfeItensData.push({
+        nome:getT(prod,'xProd'),
+        qtd:parseFloat(getT(prod,'qCom'))||1,
+        unidade:(getT(prod,'uCom')||'un').toLowerCase(),
+        validade:dVal?dVal.substring(0,7):'',
+        lote:rastro?getT(rastro,'nLote'):'',
+        sel:true
+      });
+    }
+    document.getElementById('nfeTotalItens').textContent=nfeItensData.length;
+    renderNFeItens();
+    document.getElementById('nfeResumo').style.display='block';
+  }catch(err){alert('Erro ao ler o XML.');console.error(err)}
+}
+
+function renderNFeItens(){
+  document.getElementById('nfeItens').innerHTML=nfeItensData.map((it,i)=>`
+    <div class="nfe-item">
+      <input type="checkbox" id="nfeck_${i}" ${it.sel?'checked':''} onchange="nfeItensData[${i}].sel=this.checked">
+      <div class="nfe-info">
+        <div class="nfe-nome">${it.nome}</div>
+        <div class="nfe-meta">
+          <span>${it.unidade.toUpperCase()}</span>
+          ${it.lote?`<span>Lote: ${it.lote}</span>`:''}
+          ${it.validade?`<span>Val: ${fmtM(it.validade)}</span>`:''}
+        </div>
+        <div class="nfe-qtd-wrap">
+          <label>Qtd:</label>
+          <input type="number" id="nfeqtd_${i}" value="${it.qtd}" min="0" inputmode="numeric" onchange="nfeItensData[${i}].qtd=parseFloat(this.value)||0">
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function toggleTodos(){
+  todosSel=!todosSel;
+  nfeItensData.forEach((it,i)=>{it.sel=todosSel;const ck=document.getElementById('nfeck_'+i);if(ck)ck.checked=todosSel});
+  document.getElementById('btnTodos').textContent=todosSel?'✓ Todos':'◻ Nenhum';
+}
+
+function confirmarNFe(){
+  const sel=nfeItensData.filter(it=>it.sel&&it.qtd>0);
+  if(!sel.length){toast('Nenhum item selecionado','err');return}
+  const dataHoje=hoje.toISOString().split('T')[0];
+  sel.forEach(it=>{
+    let prod=prods.find(p=>p.nome.toLowerCase()===it.nome.toLowerCase());
+    if(!prod){prod={id:'p'+Date.now()+Math.random().toString(36).slice(2,6),nome:it.nome,categoria:'',unidade:it.unidade};prods.push(prod)}
+    else if(it.unidade)prod.unidade=it.unidade;
+    if(it.validade)prod.validade=it.validade;
+    est[prod.id]=(est[prod.id]||0)+it.qtd;
+    movs.unshift({id:Date.now()+Math.floor(Math.random()*999),tipo:'entrada',produtoId:prod.id,produto:it.nome,categoria:'',qtd:it.qtd,unidade:it.unidade,validade:it.validade,lote:it.lote,data:dataHoje,ts:Date.now()});
+  });
+  salvarLocal(); agendarSync();
+  toast(`${sel.length} produto(s) adicionado(s) ao estoque!`,'ok');
+  resetNFe();
+}
+
+function resetNFe(){
+  nfeItensData=[];
+  document.getElementById('nfeResumo').style.display='none';
+  document.getElementById('xmlInput').value='';
+  todosSel=true;
+}
+
+// ── SAÍDA ─────────────────────────────────────────────────
+function refreshResps(){
+  const sel=document.getElementById('sResp');
+  const cur=sel.value;
+  sel.innerHTML='<option value="">Selecione…</option>';
+  resps.forEach(r=>{const o=document.createElement('option');o.value=r;o.textContent=r;if(r===cur)o.selected=true;sel.appendChild(o)});
+}
+refreshResps();
+
+function salvarSaida(){
+  const nome=document.getElementById('sNome').value.trim();
+  const qtd=parseFloat(document.getElementById('sQtd').value);
+  const data=document.getElementById('sData').value;
+  const resp=document.getElementById('sResp').value;
+  const obs=document.getElementById('sObs').value.trim();
+  if(!nome){toast('Informe o produto','err');return}
+  if(!qtd||qtd<=0){toast('Informe a quantidade','err');return}
+  if(!resp){toast('Selecione o responsável','err');return}
+  let prod=prods.find(p=>prodSelecionado?p.id===prodSelecionado:p.nome.toLowerCase()===nome.toLowerCase());
+  if(!prod){prod={id:'p'+Date.now(),nome,categoria:'',unidade:'un'};prods.push(prod);LS.set('vp_prods',prods)}
+  const ea=est[prod.id]||0;
+  if(ea<qtd&&!confirm(`Estoque atual: ${ea} ${prod.unidade}. Registrar mesmo assim?`))return;
+  est[prod.id]=Math.max(0,ea-qtd);
+  movs.unshift({id:Date.now(),tipo:'saida',produtoId:prod.id,produto:prod.nome,categoria:prod.categoria,qtd,unidade:prod.unidade,data,responsavel:resp,obs,ts:Date.now()});
+  salvarLocal(); agendarSync();
+  document.getElementById('sNome').value='';
+  document.getElementById('sQtd').value='';
+  document.getElementById('sObs').value='';
+  document.getElementById('saldo-info').style.display='none';
+  prodSelecionado=null;
+  toast('Saída registrada!','ok');
+}
+
+// ── RESPONSÁVEIS ──────────────────────────────────────────
+function salvarResp(){
+  const nome=document.getElementById('nRespNome').value.trim();
+  if(!nome)return;
+  if(resps.includes(nome)){toast('Já cadastrado','warn');return}
+  resps.push(nome);salvarLocal();agendarSync();
+  document.getElementById('nRespNome').value='';
+  closeModal('mResp');refreshResps();toast('Responsável adicionado!','ok');
+}
+
+// ── PRODUTO MANUAL ────────────────────────────────────────
+function salvarProd(){
+  const nome=document.getElementById('pNome').value.trim();
+  const cat=document.getElementById('pCat').value;
+  const un=document.getElementById('pUn').value.trim()||'un';
+  const ini=parseInt(document.getElementById('pEst').value)||0;
+  const min=parseInt(document.getElementById('pMin').value)||5;
+  if(!nome){toast('Informe o nome','err');return}
+  if(prods.find(p=>p.nome.toLowerCase()===nome.toLowerCase())){toast('Produto já existe','warn');return}
+  const id='p'+Date.now();
+  prods.push({id,nome,categoria:cat,unidade:un});
+  est[id]=ini;estMin[id]=min;
+  salvarLocal();agendarSync();
+  ['pNome','pUn','pEst','pMin'].forEach(i=>document.getElementById(i).value='');
+  closeModal('mProd');toast('Produto cadastrado!','ok');
+}
+
+// ── HISTÓRICO ─────────────────────────────────────────────
+function togTipo(t){
+  filtTipo=filtTipo===t?null:t;
+  document.getElementById('chipE').classList.toggle('on',filtTipo==='entrada');
+  document.getElementById('chipS').classList.toggle('on',filtTipo==='saida');
+  renderHist();
+}
+
+function renderHist(){
+  const lista=document.getElementById('listaHist');
+  const q=(document.getElementById('hBusca').value||'').toLowerCase();
+  const datas=[...new Set(movs.map(m=>m.data))].sort((a,b)=>b.localeCompare(a)).slice(0,7);
+  document.getElementById('chipDatas').innerHTML=datas.map(d=>
+    `<button class="chip ${filtData===d?'on':''}" onclick="setFD('${d}')">${fmt(d)}</button>`
+  ).join('');
+  let items=movs;
+  if(filtTipo)items=items.filter(m=>m.tipo===filtTipo);
+  if(filtData)items=items.filter(m=>m.data===filtData);
+  if(q)items=items.filter(m=>(m.produto||'').toLowerCase().includes(q)||(m.responsavel||'').toLowerCase().includes(q));
+  if(!items.length){lista.innerHTML='<div class="empty"><div class="empty-i">📋</div>Nenhum registro.</div>';return}
+  lista.innerHTML=items.map(m=>`
+    <div class="hentry ${m.tipo==='entrada'?'e':'s'}">
+      <div class="hico ${m.tipo==='entrada'?'e':'s'}">${m.tipo==='entrada'?'📥':'📤'}</div>
+      <div style="flex:1;min-width:0">
+        <div class="hnome">${m.produto}</div>
+        <div class="hmeta">
+          <span>📅 ${fmt(m.data)}</span>
+          ${m.responsavel?`<span>👤 ${m.responsavel}</span>`:''}
+          ${m.validade?`<span>⏳ ${fmtM(m.validade)}</span>`:''}
+          ${m.lote?`<span>Lote: ${m.lote}</span>`:''}
+          ${m.obs?`<span>💬 ${m.obs}</span>`:''}
+        </div>
+        <div style="margin-top:5px">
+          <span class="htag ${m.tipo==='entrada'?'e':'s'}">${m.tipo==='entrada'?'Entrada':'Saída'}</span>
+          ${m.categoria?`<span class="htag e" style="margin-left:4px">${m.categoria}</span>`:''}
+        </div>
+      </div>
+      <div class="hqty">
+        <div class="hqty-n ${m.tipo==='entrada'?'e':'s'}">${m.tipo==='saida'?'−':'+'}${m.qtd}</div>
+        <small>${m.unidade}</small>
+        <button class="hdel" onclick="excluir(${m.id})">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+function setFD(d){filtData=filtData===d?null:d;renderHist()}
+
+function excluir(id){
+  if(!confirm('Excluir este registro?'))return;
+  const idx=movs.findIndex(m=>m.id===id);if(idx<0)return;
+  const m=movs[idx];
+  if(m.tipo==='entrada')est[m.produtoId]=Math.max(0,(est[m.produtoId]||0)-m.qtd);
+  if(m.tipo==='saida')  est[m.produtoId]=(est[m.produtoId]||0)+m.qtd;
+  movs.splice(idx,1);
+  salvarLocal();agendarSync();
+  renderHist();toast('Registro removido','warn');
+}
+
+function exportCSV(){
+  if(!movs.length){alert('Nenhum registro.');return}
+  const rows=[['Tipo','Data','Produto','Categoria','Qtd','Unidade','Responsável','Validade','Lote','Obs']];
+  movs.forEach(m=>rows.push([m.tipo,m.data,m.produto,m.categoria||'',m.qtd,m.unidade,m.responsavel||'',m.validade||'',m.lote||'',m.obs||'']));
+  const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
+  a.download=`vetplace_${hoje.toISOString().split('T')[0]}.csv`;a.click();
+}
+
+// ── ESTOQUE ───────────────────────────────────────────────
+function renderEst(){
+  const lista=document.getElementById('listaEstoque');
+  const az=document.getElementById('alertaZone');
+  const baixos=prods.filter(p=>(est[p.id]||0)<=(estMin[p.id]||3));
+  if(baixos.length){az.style.display='flex';document.getElementById('alertaMsg').textContent=`${baixos.length} produto(s) com estoque baixo`}
+  else az.style.display='none';
+  if(!prods.length){lista.innerHTML='<div class="empty"><div class="empty-i">📦</div>Nenhum produto cadastrado.</div>';return}
+  const sorted=[...prods].sort((a,b)=>{
+    const la=(est[a.id]||0)<=(estMin[a.id]||3),lb=(est[b.id]||0)<=(estMin[b.id]||3);
+    return la&&!lb?-1:!la&&lb?1:a.nome.localeCompare(b.nome);
+  });
+  lista.innerHTML=sorted.map(p=>{
+    const q=est[p.id]??0,low=q<=(estMin[p.id]||3);
+    return`<div class="si">
+      <div style="flex:1;min-width:0">
+        <div class="sinome">${p.nome}</div>
+        <div class="sicat">${p.categoria||'—'} · mín ${estMin[p.id]||3} ${p.unidade}${p.validade?' · val '+fmtM(p.validade):''}</div>
+      </div>
+      <div class="siq ${low?'low':''}">${q}<small>${p.unidade}${low?' ⚠️':''}</small></div>
+    </div>`;
+  }).join('');
+}
+
+function openSaldoModal(){
+  document.getElementById('saldoForm').innerHTML=prods.map(p=>`
+    <div class="field">
+      <label>${p.nome} (${p.unidade}) — atual: ${est[p.id]||0}</label>
+      <input type="number" id="sl_${p.id}" value="${est[p.id]||0}" min="0" inputmode="numeric">
+    </div>`).join('');
+  document.getElementById('mSaldo').classList.add('on');
+}
+function salvarSaldos(){
+  prods.forEach(p=>{const el=document.getElementById('sl_'+p.id);if(el)est[p.id]=parseInt(el.value)||0});
+  salvarLocal();agendarSync();closeModal('mSaldo');renderEst();toast('Saldos atualizados!','ok');
+}
+
+// ── MODAIS ────────────────────────────────────────────────
+function openModal(id){if(id==='mSaldo'){openSaldoModal();return}document.getElementById(id).classList.add('on')}
+function closeModal(id){document.getElementById(id).classList.remove('on')}
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('on')}));
+
+// ── TOAST ─────────────────────────────────────────────────
+function toast(msg,tipo){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className=tipo;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ── UTILS ─────────────────────────────────────────────────
+function fmt(d){if(!d)return'';const[y,m,day]=d.split('-');return`${day}/${m}/${y}`}
+function fmtM(d){if(!d)return'';const[y,m]=d.split('-');return`${m}/${y}`}
+</script>
+</body>
+</html>
